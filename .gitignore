@@ -19,6 +19,9 @@
 
 # production
 /build
+/public/runtime
+/storage
+/tmp
 
 # misc
 .DS_Store
