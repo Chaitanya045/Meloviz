@@ -1,28 +1,36 @@
 import Link from 'next/link';
-import { FolderOpen, Music2 } from 'lucide-react';
+import { Disc3 } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 export const AppHeader = () => {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex min-h-11 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Music2 className="size-4" aria-hidden="true" />
+    <header className="sticky top-0 z-40 border-b-[3px] border-surface bg-newsprint">
+      <div className="mx-auto flex h-20 w-full max-w-[1200px] items-center justify-between gap-6 px-5 lg:px-8">
+        <Link href="/" className="retro-focus flex min-h-11 items-center gap-3 rounded-xl">
+          <span className="flex size-11 items-center justify-center rounded-full border-[3px] border-surface bg-surface text-mustard">
+            <Disc3 className="size-6" aria-hidden="true" />
           </span>
-          <span className="font-heading text-base font-semibold tracking-tight">Meloviz</span>
-          <Badge variant="secondary" className="hidden sm:inline-flex">
-            Local workspace
-          </Badge>
+          <span>
+            <span className="block font-heading text-xl leading-none">Meloviz</span>
+            <span className="retro-kicker mt-1 hidden text-[10px] text-sepia sm:block">Audio visual works</span>
+          </span>
         </Link>
 
-        <Button asChild variant="ghost" className="h-11">
-          <Link href="/">
-            <FolderOpen data-icon="inline-start" aria-hidden="true" />
-            Projects
+        <nav className="hidden items-center gap-7 md:flex" aria-label="Landing page">
+          <Link className="retro-focus retro-kicker rounded-sm hover:text-groove-orange" href="/#manual">
+            The manual
           </Link>
+          <Link className="retro-focus retro-kicker rounded-sm hover:text-groove-orange" href="/#styles">
+            Styles
+          </Link>
+          <Link className="retro-focus retro-kicker rounded-sm hover:text-groove-orange" href="/#upload">
+            Upload
+          </Link>
+        </nav>
+
+        <Button asChild className="retro-button h-12 bg-primary px-5 text-primary-foreground hover:bg-secondary hover:text-secondary-foreground">
+          <Link href="/#upload">Spin it</Link>
         </Button>
       </div>
     </header>

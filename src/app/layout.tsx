@@ -1,15 +1,23 @@
 import type { Metadata } from 'next';
-import { Geist_Mono, Inter } from 'next/font/google';
+import { Bricolage_Grotesque, Shrikhand, Space_Mono } from 'next/font/google';
 
 import './globals.css';
 
-const inter = Inter({
-  variable: '--font-sans',
+const retroHeading = Shrikhand({
+  variable: '--font-retro-heading',
+  weight: '400',
   subsets: ['latin'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const retroBody = Bricolage_Grotesque({
+  variable: '--font-retro-body',
+  weight: ['500', '600', '700', '800'],
+  subsets: ['latin'],
+});
+
+const retroMono = Space_Mono({
+  variable: '--font-retro-mono',
+  weight: ['400', '700'],
   subsets: ['latin'],
 });
 
@@ -24,8 +32,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+    <html lang="en" className={`${retroHeading.variable} ${retroBody.variable} ${retroMono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

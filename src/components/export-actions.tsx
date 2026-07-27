@@ -68,62 +68,75 @@ export const ExportActions = ({ projectId, hasPreview }: ExportActionsProps) => 
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button type="button" className="h-11" disabled={pending} onClick={() => post('preview')}>
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button
+          type="button"
+          className="retro-button h-13 bg-primary px-5 text-primary-foreground hover:bg-secondary hover:text-secondary-foreground"
+          disabled={pending}
+          onClick={() => post('preview')}
+        >
           {pendingKind === 'preview' ? (
             <LoaderCircle data-icon="inline-start" className="animate-spin" aria-hidden="true" />
           ) : (
             <Clapperboard data-icon="inline-start" aria-hidden="true" />
           )}
-          {pendingKind === 'preview' ? 'Starting preview' : 'Export preview'}
+          {pendingKind === 'preview' ? 'Cutting preview' : 'Cut preview'}
         </Button>
-        <Button type="button" variant="outline" className="h-11" disabled={pending} onClick={onFinal}>
+        <Button
+          type="button"
+          variant="outline"
+          className="retro-button h-13 bg-paper px-5 text-surface hover:bg-secondary"
+          disabled={pending}
+          onClick={onFinal}
+        >
           {pendingKind === 'final' ? (
             <LoaderCircle data-icon="inline-start" className="animate-spin" aria-hidden="true" />
           ) : (
             <Film data-icon="inline-start" aria-hidden="true" />
           )}
-          {pendingKind === 'final' ? 'Starting final' : 'Export final'}
+          {pendingKind === 'final' ? 'Cutting master' : 'Cut master'}
         </Button>
       </div>
 
       {error ? (
-        <Alert variant="destructive" role="alert">
+        <Alert variant="destructive" role="alert" className="border-[3px] border-surface bg-paper text-destructive">
           <AlertCircle aria-hidden="true" />
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
 
       <AlertDialog open={showPrompt} onOpenChange={setShowPrompt}>
-        <AlertDialogContent>
+        <AlertDialogContent className="retro-panel border-surface bg-paper shadow-[10px_10px_0_var(--retro-surface)]">
           <AlertDialogHeader>
-            <AlertDialogTitle>Create a preview first?</AlertDialogTitle>
-            <AlertDialogDescription>
-              A preview is faster to render and lets you check lyric timing, background, and style before committing to the full export.
+            <p className="retro-kicker text-groove-orange">Deck warning</p>
+            <AlertDialogTitle className="font-heading text-4xl leading-none">Cut a preview first?</AlertDialogTitle>
+            <AlertDialogDescription className="text-base leading-7 text-sepia">
+              A preview is faster to render and lets you check lyric timing, background, and style before committing to the full master.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogFooter className="mt-4">
+            <AlertDialogCancel className="h-11 border-[3px] border-surface bg-paper font-bold uppercase" disabled={pending}>Cancel</AlertDialogCancel>
             <Button
               type="button"
-              variant="outline"
+              className="h-11 border-[3px] border-surface bg-paper font-bold uppercase hover:bg-secondary"
               disabled={pending}
               onClick={() => {
                 setShowPrompt(false);
                 post('preview');
               }}
             >
-              Export preview
+              Cut preview
             </Button>
             <AlertDialogAction
+              className="h-11 border-[3px] border-surface bg-primary font-bold uppercase text-primary-foreground hover:bg-secondary hover:text-secondary-foreground"
               disabled={pending}
               onClick={() => {
                 setShowPrompt(false);
                 post('final');
               }}
             >
-              Continue to final
+              Cut master anyway
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
