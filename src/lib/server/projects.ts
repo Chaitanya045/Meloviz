@@ -13,8 +13,6 @@ import {
   PREVIEW_HEIGHT,
   PREVIEW_OUT_NAME,
   PREVIEW_WIDTH,
-  PUBLIC_RUNTIME_ROOT,
-  STORAGE_ROOT,
 } from '../constants';
 import { pickRandomAnimatedPreset } from '../background-presets';
 import type {
@@ -26,9 +24,50 @@ import type {
   ProjectRecord,
   RenderJob,
 } from '../types';
-import { ensureDir, fileExists, listDirectories, readJson, resolveFromRoot, writeJson } from './fs';
+import { ensureDir, fileExists, listDirectories, readJson, removeDirectory, writeJson } from './fs';
 
+const PROJECT_ID_PATTERN = /^(?=.{10,96}$)[a-z0-9]+(?:-[a-z0-9]+)*-[a-f0-9]{8}$/;
+const SAFE_FILE_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 const projectFileName = 'project.json';
+const storageRoot = path.join(/* turbopackIgnore: true */ process.cwd(), 'storage', 'projects');
+const publicRuntimeRoot = path.join(/* turbopackIgnore: true */ process.cwd(), 'public', 'runtime', 'projects');
+const projectUpdateQueues = new Map<string, Promise<void>>();
+
+export const isProjectId = (value: string) => PROJECT_ID_PATTERN.test(value);
+
+const assertProjectId = (projectId: string) => {
+  if (!isProjectId(projectId)) {
+    throw new Error('Invalid project ID.');
+  }
+};
+
+const isSafeFileName = (fileName: string) => SAFE_FILE_NAME_PATTERN.test(fileName);
+
+const assertSafeFileName = (fileName: string) => {
+  if (!isSafeFileName(fileName)) {
+    throw new Error('Invalid project file name.');
+  }
+};
+
+const withSerializedProjectUpdate = async <T>(projectId: string, update: () => Promise<T>) => {
+  const previous = projectUpdateQueues.get(projectId) ?? Promise.resolve();
+  let release = () => {};
+  const current = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const queued = previous.then(() => current);
+  projectUpdateQueues.set(projectId, queued);
+
+  await previous;
+  try {
+    return await update();
+  } finally {
+    release();
+    if (projectUpdateQueues.get(projectId) === queued) {
+      projectUpdateQueues.delete(projectId);
+    }
+  }
+};
 
 const makeJob = (kind: JobKind): RenderJob => ({
   kind,
@@ -40,11 +79,19 @@ const makeJob = (kind: JobKind): RenderJob => ({
 
 const toSafeSlug = (value: string) => {
   const normalized = value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-  return normalized || 'untitled-song';
+  return normalized.slice(0, 80).replace(/-+$/g, '') || 'untitled-song';
 };
 
-export const getProjectDir = (projectId: string) => resolveFromRoot(STORAGE_ROOT, projectId);
-export const getProjectPublicDir = (projectId: string) => resolveFromRoot(PUBLIC_RUNTIME_ROOT, projectId);
+export const getProjectDir = (projectId: string) => {
+  assertProjectId(projectId);
+  return path.join(storageRoot, projectId);
+};
+
+export const getProjectPublicDir = (projectId: string) => {
+  assertProjectId(projectId);
+  return path.join(publicRuntimeRoot, projectId);
+};
+
 export const getProjectPublicAssetsDir = (projectId: string) => path.join(getProjectPublicDir(projectId), 'assets');
 export const getProjectFile = (projectId: string) => path.join(getProjectDir(projectId), projectFileName);
 export const getAssetsDir = (projectId: string) => path.join(getProjectDir(projectId), 'assets');
@@ -54,8 +101,17 @@ export const getRendersDir = (projectId: string) => path.join(getProjectDir(proj
 export const getPreviewOutputPath = (projectId: string) => path.join(getRendersDir(projectId), PREVIEW_OUT_NAME);
 export const getFinalOutputPath = (projectId: string) => path.join(getRendersDir(projectId), FINAL_OUT_NAME);
 
-export const getRelativePublicArtifactPath = (projectId: string, fileName: string) => `/runtime/projects/${projectId}/${fileName}`;
-export const getRelativePublicAssetPath = (projectId: string, fileName: string) => `/runtime/projects/${projectId}/assets/${fileName}`;
+export const getRelativePublicArtifactPath = (projectId: string, fileName: string) => {
+  assertProjectId(projectId);
+  assertSafeFileName(fileName);
+  return `/runtime/projects/${projectId}/${fileName}`;
+};
+
+export const getRelativePublicAssetPath = (projectId: string, fileName: string) => {
+  assertProjectId(projectId);
+  assertSafeFileName(fileName);
+  return `/runtime/projects/${projectId}/assets/${fileName}`;
+};
 
 export const ensureProjectScaffolding = async (projectId: string) => {
   await Promise.all([
@@ -67,6 +123,10 @@ export const ensureProjectScaffolding = async (projectId: string) => {
     ensureDir(getRendersDir(projectId)),
   ]);
 };
+export const removeProjectScaffolding = async (projectId: string) => {
+  await Promise.all([removeDirectory(getProjectDir(projectId)), removeDirectory(getProjectPublicDir(projectId))]);
+};
+
 
 const resolveBackground = (input: ProjectCreateInput, projectId: string): BackgroundConfig => {
   if (input.backgroundMode === 'random-animated') {
@@ -134,12 +194,21 @@ export const createEmptyProject = async (input: ProjectCreateInput) => {
 };
 
 export const readProject = async (projectId: string) => {
+  if (!isProjectId(projectId)) {
+    return null;
+  }
+
   const file = getProjectFile(projectId);
   if (!(await fileExists(file))) {
     return null;
   }
 
-  return readJson<ProjectRecord>(file);
+  const project = await readJson<ProjectRecord>(file);
+  if (project.id !== projectId) {
+    throw new Error(`Project data ID does not match its directory: ${projectId}`);
+  }
+
+  return project;
 };
 
 export const writeProject = async (project: ProjectRecord) => {
@@ -153,8 +222,7 @@ export const writeProject = async (project: ProjectRecord) => {
 };
 
 export const listProjects = async () => {
-  const root = resolveFromRoot(STORAGE_ROOT);
-  const projectIds = await listDirectories(root);
+  const projectIds = await listDirectories(storageRoot);
   const projects = await Promise.all(projectIds.map((projectId) => readProject(projectId)));
 
   return projects
@@ -163,13 +231,21 @@ export const listProjects = async () => {
 };
 
 export const updateProject = async (projectId: string, updater: (current: ProjectRecord) => ProjectRecord | Promise<ProjectRecord>) => {
-  const current = await readProject(projectId);
-  if (!current) {
-    throw new Error(`Project not found: ${projectId}`);
-  }
+  assertProjectId(projectId);
 
-  const next = await updater(current);
-  return writeProject(next);
+  return withSerializedProjectUpdate(projectId, async () => {
+    const current = await readProject(projectId);
+    if (!current) {
+      throw new Error(`Project not found: ${projectId}`);
+    }
+
+    const next = await updater(current);
+    if (next.id !== projectId) {
+      throw new Error('A project update cannot change its ID.');
+    }
+
+    return writeProject(next);
+  });
 };
 
 export const setProjectLyricData = async (projectId: string, lyricData: LyricData, source: ProjectRecord['lyricsSource']) => {
@@ -185,6 +261,8 @@ export const setProjectLyricData = async (projectId: string, lyricData: LyricDat
 };
 
 export const setJobState = async (projectId: string, kind: JobKind, status: JobStatus, error: string | null = null) => {
+  const timestamp = new Date().toISOString();
+
   return updateProject(projectId, (project) => ({
     ...project,
     status: status === 'failed' ? 'failed' : status === 'completed' ? project.status : 'processing',
@@ -194,11 +272,43 @@ export const setJobState = async (projectId: string, kind: JobKind, status: JobS
         ...project.jobs[kind],
         status,
         error,
-        startedAt: status === 'running' ? new Date().toISOString() : project.jobs[kind].startedAt,
-        finishedAt: status === 'completed' || status === 'failed' ? new Date().toISOString() : null,
+        startedAt: status === 'queued' ? null : status === 'running' ? timestamp : project.jobs[kind].startedAt,
+        finishedAt: status === 'completed' || status === 'failed' ? timestamp : null,
       },
     },
   }));
+};
+
+export const markProjectJobQueued = async (projectId: string, kind: JobKind) => {
+  let didQueue = false;
+  const otherKind: JobKind = kind === 'preview' ? 'final' : 'preview';
+  const project = await updateProject(projectId, (current) => {
+    if (current.jobs[kind].status === 'queued' || current.jobs[kind].status === 'running') {
+      return current;
+    }
+
+    if (current.jobs[otherKind].status === 'queued' || current.jobs[otherKind].status === 'running') {
+      throw new Error(`${otherKind === 'preview' ? 'Preview' : 'Final'} render already in progress for this project.`);
+    }
+
+    didQueue = true;
+    return {
+      ...current,
+      status: 'processing',
+      jobs: {
+        ...current.jobs,
+        [kind]: {
+          ...current.jobs[kind],
+          status: 'queued',
+          error: null,
+          startedAt: null,
+          finishedAt: null,
+        },
+      },
+    };
+  });
+
+  return { didQueue, project };
 };
 
 export const setRenderArtifact = async (projectId: string, kind: JobKind, fileName: string) => {
@@ -226,7 +336,7 @@ export const setRenderArtifact = async (projectId: string, kind: JobKind, fileNa
 };
 
 export const getAssetPath = (projectId: string, fileName: string | null) => {
-  if (!fileName) {
+  if (!fileName || !isSafeFileName(fileName)) {
     return null;
   }
 
@@ -234,7 +344,7 @@ export const getAssetPath = (projectId: string, fileName: string | null) => {
 };
 
 export const getDataPath = (projectId: string, fileName: string | null) => {
-  if (!fileName) {
+  if (!fileName || !isSafeFileName(fileName)) {
     return null;
   }
 
@@ -242,6 +352,7 @@ export const getDataPath = (projectId: string, fileName: string | null) => {
 };
 
 export const copyArtifactToPublic = async (projectId: string, sourcePath: string, targetFileName: string) => {
+  assertSafeFileName(targetFileName);
   await ensureProjectScaffolding(projectId);
   const target = path.join(getProjectPublicDir(projectId), targetFileName);
   await fs.copyFile(sourcePath, target);

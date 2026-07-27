@@ -1,69 +1,121 @@
 import Link from 'next/link';
+import { ArrowUpRight, Clapperboard, Clock3, FileText, FolderPlus, ShieldCheck, Type, WandSparkles } from 'lucide-react';
 import { connection } from 'next/server';
 
-import { listProjects } from '@/lib/server/projects';
+import { AppHeader } from '@/components/app-header';
 import { ProjectForm } from '@/components/project-form';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { listProjects } from '@/lib/server/projects';
 
 export default async function Home() {
   await connection();
   const projects = await listProjects();
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(255,111,145,0.22),_transparent_36%),linear-gradient(180deg,_#16071d_0%,_#090b14_56%,_#05070c_100%)] px-6 py-10 text-white sm:px-10 lg:px-14">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-10">
-        <section className="flex flex-col gap-5 rounded-[32px] border border-white/10 bg-black/18 p-8 backdrop-blur-md lg:p-10">
-          <div className="flex flex-col gap-4 lg:max-w-3xl">
-            <p className="text-sm font-medium uppercase tracking-[0.28em] text-white/55">Meloviz</p>
-            <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Create lyric videos from your song, lyrics, background, and style in one local-first workflow.
+    <div className="min-h-screen bg-muted/30">
+      <AppHeader />
+
+      <main className="mx-auto w-full max-w-6xl space-y-12 px-4 py-10 sm:px-6 sm:py-14">
+        <section className="grid items-end gap-8 lg:grid-cols-[1fr_360px]">
+          <div className="max-w-3xl">
+            <Badge variant="outline" className="mb-5">
+              <WandSparkles aria-hidden="true" />
+              Local-first lyric video studio
+            </Badge>
+            <h1 className="font-heading text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+              Turn a track into a lyric video.
             </h1>
-            <p className="max-w-3xl text-base leading-7 text-white/65 sm:text-lg">
-              Upload an audio file, optionally add your lyrics text for better accuracy, choose a still or animated background, pick a lyric style, then export a preview before the final render.
+            <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+              Add your audio, choose a visual direction, then review a quick preview before rendering the final video.
             </p>
           </div>
+
+          <Card size="sm">
+            <CardContent className="space-y-4">
+              <div className="flex items-start gap-3">
+                <Clapperboard className="mt-0.5 size-4 text-muted-foreground" aria-hidden="true" />
+                <div>
+                  <p className="font-medium">Preview before export</p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">Check timing and style before the full render.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <ShieldCheck className="mt-0.5 size-4 text-muted-foreground" aria-hidden="true" />
+                <div>
+                  <p className="font-medium">Private by default</p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">Project files remain in your local workspace.</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </section>
 
         <ProjectForm />
 
-        <section className="rounded-[28px] border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
-          <div className="mb-4 flex items-center justify-between gap-4">
+        <section className="space-y-5" aria-labelledby="recent-projects-heading">
+          <div className="flex items-end justify-between gap-4">
             <div>
-              <h2 className="text-xl font-semibold text-white">Recent projects</h2>
-              <p className="text-sm text-white/55">Your local projects stay on this machine unless you move them elsewhere.</p>
+              <h2 id="recent-projects-heading" className="font-heading text-2xl font-semibold tracking-tight">
+                Recent projects
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">Continue where you left off.</p>
             </div>
+            <Badge variant="secondary">{projects.length}</Badge>
           </div>
 
           {projects.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/12 bg-black/20 p-6 text-sm text-white/55">
-              No projects yet. Create one above to generate your first preview export.
-            </div>
+            <Card className="border-dashed bg-background/70">
+              <CardContent className="flex flex-col items-center py-12 text-center">
+                <span className="flex size-11 items-center justify-center rounded-lg bg-muted">
+                  <FolderPlus className="size-5 text-muted-foreground" aria-hidden="true" />
+                </span>
+                <p className="mt-4 font-medium">No projects yet</p>
+                <p className="mt-1 max-w-sm text-sm text-muted-foreground">Complete the form above to create your first lyric video project.</p>
+              </CardContent>
+            </Card>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {projects.map((project) => (
                 <Link
                   key={project.id}
                   href={`/projects/${project.id}`}
-                  className="rounded-[24px] border border-white/10 bg-black/20 p-5 transition hover:border-white/20 hover:bg-black/28"
+                  className="rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="line-clamp-1 text-lg font-semibold text-white">{project.title}</h3>
-                      <span className="rounded-full border border-white/10 bg-white/8 px-3 py-1 text-xs uppercase tracking-[0.18em] text-white/55">
-                        {project.status}
-                      </span>
-                    </div>
-                    <div className="space-y-1 text-sm text-white/55">
-                      <p>Style: {project.lyricsStyle}</p>
-                      <p>Lyrics source: {project.hasLyricsFile ? 'uploaded' : 'transcribed'}</p>
-                      <p>Created: {new Date(project.createdAt).toLocaleString()}</p>
-                    </div>
-                  </div>
+                  <Card size="sm" className="h-full transition-colors hover:bg-muted/50">
+                    <CardHeader>
+                      <CardTitle className="line-clamp-1">{project.title}</CardTitle>
+                      <CardDescription className="capitalize">{project.background.mode.replaceAll('-', ' ')}</CardDescription>
+                      <CardAction>
+                        <Badge variant="outline" className="capitalize">
+                          {project.status}
+                        </Badge>
+                      </CardAction>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Type className="size-3.5" aria-hidden="true" />
+                        <span className="capitalize">{project.lyricsStyle}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <FileText className="size-3.5" aria-hidden="true" />
+                        <span>{project.hasLyricsFile ? 'Uploaded lyrics' : 'Audio transcription'}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 pt-2 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-2">
+                          <Clock3 className="size-3.5" aria-hidden="true" />
+                          {new Date(project.createdAt).toLocaleDateString()}
+                        </span>
+                        <ArrowUpRight className="size-4" aria-hidden="true" />
+                      </div>
+                    </CardContent>
+                  </Card>
                 </Link>
               ))}
             </div>
           )}
         </section>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

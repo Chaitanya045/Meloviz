@@ -8,7 +8,9 @@ import {
   copyArtifactToPublic,
   getFinalOutputPath,
   getPreviewOutputPath,
+  getProjectDir,
   getRelativePublicAssetPath,
+  markProjectJobQueued,
   readProject,
   setJobState,
   setRenderArtifact,
@@ -21,8 +23,6 @@ const execFile = promisify(execFileCallback);
 
 const PREVIEW_SECONDS = 30;
 
-const isActiveJobStatus = (status: string) => status === 'queued' || status === 'running';
-const getOtherJobKind = (kind: JobKind): JobKind => (kind === 'preview' ? 'final' : 'preview');
 
 export const runProjectRenderJob = async (projectId: string, kind: JobKind) => {
   const project = await readProject(projectId);
@@ -30,8 +30,8 @@ export const runProjectRenderJob = async (projectId: string, kind: JobKind) => {
     throw new Error(`Project not found: ${projectId}`);
   }
 
-  const otherKind = getOtherJobKind(kind);
-  if (isActiveJobStatus(project.jobs[otherKind].status)) {
+  const otherKind: JobKind = kind === 'preview' ? 'final' : 'preview';
+  if (project.jobs[otherKind].status === 'queued' || project.jobs[otherKind].status === 'running') {
     throw new Error(`${otherKind === 'preview' ? 'Preview' : 'Final'} render already in progress for this project.`);
   }
 
@@ -40,7 +40,7 @@ export const runProjectRenderJob = async (projectId: string, kind: JobKind) => {
   try {
     const hydratedProject = project.lyricData ? project : await generateLyricsForProject(project);
     const dimensions = getRenderDimensions(kind);
-    const propsFilePath = path.join(process.cwd(), 'storage', 'projects', projectId, `${kind}-props.json`);
+    const propsFilePath = path.join(getProjectDir(projectId), `${kind}-props.json`);
     await ensureDir(path.dirname(propsFilePath));
     await writeJson(propsFilePath, {
       lyricData: hydratedProject.lyricData
@@ -69,9 +69,11 @@ export const runProjectRenderJob = async (projectId: string, kind: JobKind) => {
     );
     const frameRange = kind === 'preview' ? `0-${previewEndFrame}` : null;
 
+    const npxCommand = process.platform === 'win32' ? 'npx.cmd' : 'npx';
     await execFile(
-      'npx',
+      npxCommand,
       [
+        '--no-install',
         'remotion',
         'render',
         'src/remotion/index.ts',
@@ -108,21 +110,10 @@ export const runProjectRenderJob = async (projectId: string, kind: JobKind) => {
 };
 
 export const queueProjectRenderJob = async (projectId: string, kind: JobKind) => {
-  const project = await readProject(projectId);
-  if (!project) {
-    throw new Error(`Project not found: ${projectId}`);
-  }
-
-  if (isActiveJobStatus(project.jobs[kind].status)) {
+  const { didQueue, project } = await markProjectJobQueued(projectId, kind);
+  if (!didQueue) {
     return project;
   }
-
-  const otherKind = getOtherJobKind(kind);
-  if (isActiveJobStatus(project.jobs[otherKind].status)) {
-    throw new Error(`${otherKind === 'preview' ? 'Preview' : 'Final'} render already in progress for this project.`);
-  }
-
-  await setJobState(projectId, kind, 'queued');
 
   const { spawn } = await import('node:child_process');
   const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
@@ -132,8 +123,10 @@ export const queueProjectRenderJob = async (projectId: string, kind: JobKind) =>
     stdio: 'ignore',
   });
 
-  child.once('error', async (error) => {
-    await setJobState(projectId, kind, 'failed', error.message);
+  child.once('error', (error) => {
+    void setJobState(projectId, kind, 'failed', error.message).catch((stateError: unknown) => {
+      console.error(`Failed to record ${kind} job startup error for ${projectId}.`, stateError);
+    });
   });
 
   child.unref();

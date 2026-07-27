@@ -1,8 +1,6 @@
 import type { BackgroundConfig, LyricsStyleId } from './types';
 
 export const APP_NAME = 'Meloviz';
-export const STORAGE_ROOT = 'storage/projects';
-export const PUBLIC_RUNTIME_ROOT = 'public/runtime/projects';
 export const DEFAULT_FPS = 30;
 export const PREVIEW_WIDTH = 1280;
 export const PREVIEW_HEIGHT = 720;

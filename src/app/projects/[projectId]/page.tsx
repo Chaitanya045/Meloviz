@@ -1,21 +1,20 @@
 import Link from 'next/link';
+import { ArrowLeft, CalendarDays, Captions, Download, FileAudio, ImageIcon, MonitorPlay, Type, Video } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
+import { AppHeader } from '@/components/app-header';
 import { ExportActions } from '@/components/export-actions';
 import { ProjectStatusPoll } from '@/components/project-status-poll';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import { readProject } from '@/lib/server/projects';
 
 type ProjectPageProps = {
   params: Promise<{ projectId: string }>;
-};
-
-const StatusPill = ({ label }: { label: string }) => {
-  return (
-    <span className="rounded-full border border-white/10 bg-white/8 px-3 py-1 text-xs uppercase tracking-[0.18em] text-white/58">
-      {label}
-    </span>
-  );
 };
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
@@ -34,110 +33,193 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     ['queued', 'running'].includes(project.jobs.final.status);
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(255,111,145,0.22),_transparent_36%),linear-gradient(180deg,_#16071d_0%,_#090b14_56%,_#05070c_100%)] px-6 py-10 text-white sm:px-10 lg:px-14">
+    <div className="min-h-screen bg-muted/30">
+      <AppHeader />
       <ProjectStatusPoll projectId={project.id} shouldPoll={shouldPoll} />
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-3">
-            <Link href="/" className="text-sm text-white/58 transition hover:text-white">
-              ← Back to projects
-            </Link>
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-4xl font-semibold tracking-tight text-white">{project.title}</h1>
-              <StatusPill label={project.status} />
+
+      <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+        <Button asChild variant="ghost" className="-ml-2 h-11">
+          <Link href="/">
+            <ArrowLeft data-icon="inline-start" aria-hidden="true" />
+            Back to projects
+          </Link>
+        </Button>
+
+        <header className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <Badge variant={project.status === 'failed' ? 'destructive' : 'secondary'} className="capitalize">
+                {project.status}
+              </Badge>
+              <Badge variant="outline" className="capitalize">
+                {project.lyricsStyle} lyrics
+              </Badge>
             </div>
-            <p className="max-w-3xl text-sm leading-6 text-white/62">
-              Audio: {project.assets.audioFileName ?? 'not uploaded'} · Lyrics source: {project.hasLyricsFile ? 'uploaded file' : 'transcribed from audio'} · Style: {project.lyricsStyle}
+            <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{project.title}</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+              Review render status, preview the result, and download completed exports.
             </p>
           </div>
 
           <ExportActions projectId={project.id} hasPreview={hasPreview} />
-        </div>
+        </header>
 
-        <section className="grid gap-6 lg:grid-cols-[0.88fr_1.12fr]">
-          <div className="space-y-6 rounded-[28px] border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
-            <div>
-              <h2 className="text-xl font-semibold text-white">Project details</h2>
-              <p className="mt-2 text-sm leading-6 text-white/58">
-                Final export can be triggered any time, but preview remains available as a faster review pass before the full render.
-              </p>
-            </div>
+        <section className="grid items-start gap-6 lg:grid-cols-[320px_1fr]">
+          <aside className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Project details</CardTitle>
+                <CardDescription>Source and visual configuration.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <dl className="space-y-4 text-sm">
+                  <div className="flex items-start gap-3">
+                    <FileAudio className="mt-0.5 size-4 text-muted-foreground" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <dt className="text-xs text-muted-foreground">Audio</dt>
+                      <dd className="mt-1 truncate font-medium">{project.assets.audioFileName ?? 'Not uploaded'}</dd>
+                    </div>
+                  </div>
+                  <Separator />
+                  <div className="flex items-start gap-3">
+                    <Captions className="mt-0.5 size-4 text-muted-foreground" aria-hidden="true" />
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Lyrics source</dt>
+                      <dd className="mt-1 font-medium">{project.hasLyricsFile ? 'Uploaded file' : 'Audio transcription'}</dd>
+                    </div>
+                  </div>
+                  <Separator />
+                  <div className="flex items-start gap-3">
+                    <Type className="mt-0.5 size-4 text-muted-foreground" aria-hidden="true" />
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Lyrics style</dt>
+                      <dd className="mt-1 font-medium capitalize">{project.lyricsStyle}</dd>
+                    </div>
+                  </div>
+                  <Separator />
+                  <div className="flex items-start gap-3">
+                    <ImageIcon className="mt-0.5 size-4 text-muted-foreground" aria-hidden="true" />
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Background</dt>
+                      <dd className="mt-1 font-medium capitalize">{project.background.mode.replaceAll('-', ' ')}</dd>
+                    </div>
+                  </div>
+                  <Separator />
+                  <div className="flex items-start gap-3">
+                    <CalendarDays className="mt-0.5 size-4 text-muted-foreground" aria-hidden="true" />
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Created</dt>
+                      <dd className="mt-1 font-medium">{new Date(project.createdAt).toLocaleString()}</dd>
+                    </div>
+                  </div>
+                </dl>
+              </CardContent>
+            </Card>
 
-            <dl className="grid gap-4 text-sm text-white/62">
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <dt className="text-white/45">Background</dt>
-                <dd className="mt-1 text-white">{project.background.mode}</dd>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <dt className="text-white/45">Preview job</dt>
-                <dd className="mt-1 text-white">{project.jobs.preview.status}</dd>
-                {project.jobs.preview.error ? <p className="mt-2 text-rose-300">{project.jobs.preview.error}</p> : null}
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <dt className="text-white/45">Final job</dt>
-                <dd className="mt-1 text-white">{project.jobs.final.status}</dd>
-                {project.jobs.final.error ? <p className="mt-2 text-rose-300">{project.jobs.final.error}</p> : null}
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <dt className="text-white/45">Created</dt>
-                <dd className="mt-1 text-white">{new Date(project.createdAt).toLocaleString()}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="grid gap-6">
-            <section className="rounded-[28px] border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
-              <div className="mb-4 flex items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-xl font-semibold text-white">Preview export</h2>
-                  <p className="mt-2 text-sm leading-6 text-white/58">Fast review render before your final export.</p>
+            <Card>
+              <CardHeader>
+                <CardTitle>Render status</CardTitle>
+                <CardDescription>Jobs refresh automatically while running.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm">Preview</span>
+                  <Badge variant={project.jobs.preview.status === 'failed' ? 'destructive' : 'outline'} className="capitalize">
+                    {project.jobs.preview.status}
+                  </Badge>
                 </div>
+                <Separator />
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm">Final</span>
+                  <Badge variant={project.jobs.final.status === 'failed' ? 'destructive' : 'outline'} className="capitalize">
+                    {project.jobs.final.status}
+                  </Badge>
+                </div>
+
+                {project.jobs.preview.error ? (
+                  <Alert variant="destructive">
+                    <AlertTitle>Preview failed</AlertTitle>
+                    <AlertDescription>{project.jobs.preview.error}</AlertDescription>
+                  </Alert>
+                ) : null}
+
+                {project.jobs.final.error ? (
+                  <Alert variant="destructive">
+                    <AlertTitle>Final render failed</AlertTitle>
+                    <AlertDescription>{project.jobs.final.error}</AlertDescription>
+                  </Alert>
+                ) : null}
+              </CardContent>
+            </Card>
+          </aside>
+
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Preview export</CardTitle>
+                <CardDescription>A quick review pass for timing, style, and background.</CardDescription>
                 {hasPreview ? (
-                  <a
-                    href={`/api/projects/${project.id}/downloads/preview`}
-                    className="inline-flex h-10 items-center justify-center rounded-full border border-white/14 px-4 text-sm font-medium text-white transition hover:bg-white/8"
-                  >
-                    Download preview
-                  </a>
+                  <CardAction>
+                    <Button asChild variant="outline">
+                      <a href={`/api/projects/${project.id}/downloads/preview`}>
+                        <Download data-icon="inline-start" aria-hidden="true" />
+                        Download
+                      </a>
+                    </Button>
+                  </CardAction>
                 ) : null}
-              </div>
+              </CardHeader>
+              <CardContent>
+                {hasPreview ? (
+                  <video controls className="aspect-video w-full rounded-lg bg-black" src={project.preview.relativePath ?? undefined} />
+                ) : (
+                  <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/40 px-6 text-center">
+                    <span className="flex size-11 items-center justify-center rounded-lg bg-background ring-1 ring-foreground/10">
+                      <MonitorPlay className="size-5 text-muted-foreground" aria-hidden="true" />
+                    </span>
+                    <p className="mt-4 font-medium">No preview yet</p>
+                    <p className="mt-1 max-w-sm text-sm leading-6 text-muted-foreground">
+                      Export a preview to review the first 30 seconds before creating the final video.
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
 
-              {hasPreview ? (
-                <video controls className="aspect-video w-full rounded-[22px] border border-white/10 bg-black/40" src={project.preview.relativePath ?? undefined} />
-              ) : (
-                <div className="rounded-[22px] border border-dashed border-white/12 bg-black/20 p-8 text-sm leading-6 text-white/55">
-                  No preview export yet. Click <span className="text-white">Export preview</span> to generate one.
-                </div>
-              )}
-            </section>
-
-            <section className="rounded-[28px] border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
-              <div className="mb-4 flex items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-xl font-semibold text-white">Final export</h2>
-                  <p className="mt-2 text-sm leading-6 text-white/58">Full 1080p render for download.</p>
-                </div>
+            <Card>
+              <CardHeader>
+                <CardTitle>Final export</CardTitle>
+                <CardDescription>The complete 1080p lyric video.</CardDescription>
                 {hasFinal ? (
-                  <a
-                    href={`/api/projects/${project.id}/downloads/final`}
-                    className="inline-flex h-10 items-center justify-center rounded-full border border-white/14 px-4 text-sm font-medium text-white transition hover:bg-white/8"
-                  >
-                    Download final
-                  </a>
+                  <CardAction>
+                    <Button asChild variant="outline">
+                      <a href={`/api/projects/${project.id}/downloads/final`}>
+                        <Download data-icon="inline-start" aria-hidden="true" />
+                        Download
+                      </a>
+                    </Button>
+                  </CardAction>
                 ) : null}
-              </div>
-
-              {hasFinal ? (
-                <video controls className="aspect-video w-full rounded-[22px] border border-white/10 bg-black/40" src={project.final.relativePath ?? undefined} />
-              ) : (
-                <div className="rounded-[22px] border border-dashed border-white/12 bg-black/20 p-8 text-sm leading-6 text-white/55">
-                  No final export yet. You can generate a preview first, or click final export directly and skip the preview after the prompt.
-                </div>
-              )}
-            </section>
+              </CardHeader>
+              <CardContent>
+                {hasFinal ? (
+                  <video controls className="aspect-video w-full rounded-lg bg-black" src={project.final.relativePath ?? undefined} />
+                ) : (
+                  <div className="flex min-h-52 flex-col items-center justify-center rounded-lg border border-dashed bg-muted/40 px-6 text-center">
+                    <span className="flex size-11 items-center justify-center rounded-lg bg-background ring-1 ring-foreground/10">
+                      <Video className="size-5 text-muted-foreground" aria-hidden="true" />
+                    </span>
+                    <p className="mt-4 font-medium">No final export yet</p>
+                    <p className="mt-1 max-w-sm text-sm leading-6 text-muted-foreground">
+                      Create a preview first, or continue directly to the final render.
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </div>
         </section>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

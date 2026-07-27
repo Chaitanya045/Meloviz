@@ -1,12 +1,16 @@
-export type LyricsStyleId = 'apple' | 'minimal' | 'karaoke';
+export const LYRICS_STYLE_IDS = ['apple', 'minimal', 'karaoke'] as const;
+export const BACKGROUND_MODES = ['upload-image', 'aceternity', 'random-animated'] as const;
+export const ANIMATED_PRESET_IDS = ['aceternity', 'aurora', 'sunset-drift'] as const;
+export const PROJECT_STATUSES = ['draft', 'ready', 'processing', 'completed', 'failed'] as const;
+export const JOB_KINDS = ['preview', 'final'] as const;
+export const JOB_STATUSES = ['idle', 'queued', 'running', 'completed', 'failed'] as const;
 
-export type BackgroundMode = 'upload-image' | 'aceternity' | 'random-animated';
-
-export type ProjectStatus = 'draft' | 'ready' | 'processing' | 'completed' | 'failed';
-
-export type JobKind = 'preview' | 'final';
-
-export type JobStatus = 'idle' | 'queued' | 'running' | 'completed' | 'failed';
+export type LyricsStyleId = (typeof LYRICS_STYLE_IDS)[number];
+export type BackgroundMode = (typeof BACKGROUND_MODES)[number];
+export type AnimatedPresetId = (typeof ANIMATED_PRESET_IDS)[number];
+export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
+export type JobKind = (typeof JOB_KINDS)[number];
+export type JobStatus = (typeof JOB_STATUSES)[number];
 
 export type WordTiming = {
   text: string;
@@ -43,7 +47,7 @@ export type LyricData = {
 export type BackgroundConfig = {
   mode: BackgroundMode;
   uploadedImageFileName: string | null;
-  animatedPreset: 'aceternity' | 'aurora' | 'sunset-drift' | null;
+  animatedPreset: AnimatedPresetId | null;
 };
 
 export type ProjectAssets = {

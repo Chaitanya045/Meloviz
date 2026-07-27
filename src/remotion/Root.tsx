@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { prepareLyricData } from '../lib/prepare-lyric-data';
 import { DEFAULT_FPS, FINAL_HEIGHT, FINAL_WIDTH } from '../lib/constants';
+import { ANIMATED_PRESET_IDS, BACKGROUND_MODES, LYRICS_STYLE_IDS } from '../lib/types';
 import { LyricVideo } from './LyricVideo';
 const wordSchema = z.object({
   text: z.string(),
@@ -37,11 +38,11 @@ const lyricDataSchema = z.object({
 
 export const renderPropsSchema = z.object({
   lyricData: lyricDataSchema,
-  lyricsStyle: z.enum(['apple', 'minimal', 'karaoke']),
+  lyricsStyle: z.enum(LYRICS_STYLE_IDS),
   background: z.object({
-    mode: z.enum(['upload-image', 'aceternity', 'random-animated']),
+    mode: z.enum(BACKGROUND_MODES),
     uploadedImageFileName: z.string().nullable(),
-    animatedPreset: z.enum(['aceternity', 'aurora', 'sunset-drift']).nullable(),
+    animatedPreset: z.enum(ANIMATED_PRESET_IDS).nullable(),
   }),
   output: z.object({
     width: z.number(),

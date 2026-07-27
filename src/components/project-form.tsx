@@ -1,134 +1,206 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
+import { AlertCircle, ArrowRight, FileAudio, FileText, ImageIcon, LoaderCircle, LockKeyhole } from 'lucide-react';
 
+import { createProjectAction, type CreateProjectActionState } from '@/app/actions';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Separator } from '@/components/ui/separator';
 import { BACKGROUND_OPTIONS, LYRICS_STYLE_OPTIONS } from '@/lib/constants';
-import { createProjectAction } from '@/app/actions';
+import type { BackgroundMode } from '@/lib/types';
+
+const initialActionState: CreateProjectActionState = {
+  error: null,
+  revision: 0,
+  backgroundMode: 'upload-image',
+};
 
 const SubmitButton = () => {
   const { pending } = useFormStatus();
 
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-semibold text-black transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-    >
-      {pending ? 'Creating project...' : 'Create project'}
-    </button>
+    <Button type="submit" size="lg" className="h-11 w-full sm:w-auto" disabled={pending}>
+      {pending ? (
+        <>
+          <LoaderCircle data-icon="inline-start" className="animate-spin" aria-hidden="true" />
+          Creating project
+        </>
+      ) : (
+        <>
+          Create project
+          <ArrowRight data-icon="inline-end" aria-hidden="true" />
+        </>
+      )}
+    </Button>
+  );
+};
+const BackgroundFields = ({
+  initialBackgroundMode,
+  error,
+}: {
+  initialBackgroundMode: BackgroundMode;
+  error: string | null;
+}) => {
+  const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>(initialBackgroundMode);
+
+  return (
+    <section className="space-y-6" aria-labelledby="background-heading">
+      <div>
+        <p id="background-heading" className="font-heading text-sm font-medium">
+          Background
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">Choose a still image or start with an animated preset.</p>
+      </div>
+
+      <RadioGroup
+        name="backgroundMode"
+        value={backgroundMode}
+        className="grid gap-3"
+        onValueChange={(value) => {
+          if (value === 'upload-image' || value === 'aceternity' || value === 'random-animated') {
+            setBackgroundMode(value);
+          }
+        }}
+      >
+        {BACKGROUND_OPTIONS.map((option) => (
+          <Label
+            key={option.id}
+            htmlFor={`background-${option.id}`}
+            className="flex min-h-20 cursor-pointer items-start gap-3 rounded-lg border bg-background p-4 transition-colors hover:bg-muted/60 has-data-[state=checked]:border-primary"
+          >
+            <RadioGroupItem id={`background-${option.id}`} value={option.id} className="mt-0.5" />
+            <span>
+              <span className="block font-medium">{option.label}</span>
+              <span className="mt-1 block text-xs leading-5 text-muted-foreground">{option.description}</span>
+            </span>
+          </Label>
+        ))}
+      </RadioGroup>
+
+      <div className="space-y-2">
+        <Label htmlFor="backgroundFile" className="flex items-center gap-2">
+          <ImageIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+          Background image
+        </Label>
+        <Input
+          id="backgroundFile"
+          name="backgroundFile"
+          type="file"
+          accept=".png,.jpg,.jpeg,.webp"
+          disabled={backgroundMode !== 'upload-image'}
+          required={backgroundMode === 'upload-image'}
+          className="h-11 cursor-pointer file:mr-3"
+        />
+        <p className="text-xs text-muted-foreground">
+          {backgroundMode === 'upload-image' ? 'PNG, JPG, or WebP. Up to 10 MB.' : 'Not needed for animated backgrounds.'}
+        </p>
+      </div>
+
+      {error ? (
+        <Alert variant="destructive" role="alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      ) : null}
+    </section>
   );
 };
 
+
 export const ProjectForm = () => {
-  const [backgroundMode, setBackgroundMode] = useState<'upload-image' | 'aceternity' | 'random-animated'>('upload-image');
-  const animatedPreset = useMemo(() => (backgroundMode === 'aceternity' ? 'aceternity' : ''), [backgroundMode]);
+  const [state, formAction] = useActionState(createProjectAction, initialActionState);
 
   return (
-    <form action={createProjectAction} className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-      <section className="space-y-6 rounded-[28px] border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-white/90" htmlFor="title">
-            Song title
-          </label>
-          <input
-            id="title"
-            name="title"
-            placeholder="I Know It's Love"
-            className="w-full rounded-2xl border border-white/12 bg-black/20 px-4 py-3 text-white outline-none ring-0 placeholder:text-white/35"
-          />
-        </div>
+    <form action={formAction}>
+      <Card>
+        <CardHeader className="border-b">
+          <CardTitle className="text-xl">New project</CardTitle>
+          <CardDescription>Add the source files and choose a starting visual direction.</CardDescription>
+        </CardHeader>
 
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-white/90" htmlFor="audioFile">
-            Song audio file
-          </label>
-          <input
-            id="audioFile"
-            name="audioFile"
-            type="file"
-            accept="audio/*"
-            required
-            className="w-full rounded-2xl border border-dashed border-white/16 bg-black/20 px-4 py-3 text-sm text-white file:mr-4 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-medium file:text-black"
-          />
-        </div>
+        <CardContent className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+          <section className="space-y-6" aria-labelledby="source-files-heading">
+            <div>
+              <p id="source-files-heading" className="font-heading text-sm font-medium">
+                Source files
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">Start with a track. Lyrics improve timing accuracy.</p>
+            </div>
 
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-white/90" htmlFor="lyricsFile">
-            Lyrics file (optional)
-          </label>
-          <input
-            id="lyricsFile"
-            name="lyricsFile"
-            type="file"
-            accept=".txt,text/plain"
-            className="w-full rounded-2xl border border-dashed border-white/16 bg-black/20 px-4 py-3 text-sm text-white file:mr-4 file:rounded-full file:border-0 file:bg-white/92 file:px-4 file:py-2 file:text-sm file:font-medium file:text-black"
+            <div className="space-y-2">
+              <Label htmlFor="title">Song title</Label>
+              <Input id="title" name="title" maxLength={120} placeholder="I Know It&apos;s Love" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="audioFile" className="flex items-center gap-2">
+                <FileAudio className="size-4 text-muted-foreground" aria-hidden="true" />
+                Song audio
+              </Label>
+              <Input
+                id="audioFile"
+                name="audioFile"
+                type="file"
+                accept=".mp3,.wav,.m4a,.aac,.ogg,.flac"
+                required
+                className="h-11 cursor-pointer file:mr-3"
+              />
+              <p className="text-xs text-muted-foreground">MP3, WAV, M4A, AAC, OGG, or FLAC. Up to 75 MB.</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lyricsFile" className="flex items-center gap-2">
+                <FileText className="size-4 text-muted-foreground" aria-hidden="true" />
+                Lyrics
+                <span className="font-normal text-muted-foreground">Optional</span>
+              </Label>
+              <Input id="lyricsFile" name="lyricsFile" type="file" accept=".txt,text/plain" className="h-11 cursor-pointer file:mr-3" />
+              <p className="text-xs text-muted-foreground">A plain text file helps preserve your intended wording and line breaks.</p>
+            </div>
+
+            <Separator />
+
+            <fieldset className="space-y-3">
+              <legend className="font-heading text-sm font-medium">Lyrics style</legend>
+              <RadioGroup name="lyricsStyle" defaultValue="apple" className="grid gap-3 sm:grid-cols-3">
+                {LYRICS_STYLE_OPTIONS.map((option) => (
+                  <Label
+                    key={option.id}
+                    htmlFor={`lyrics-style-${option.id}`}
+                    className="flex min-h-28 cursor-pointer items-start gap-3 rounded-lg border bg-background p-4 transition-colors hover:bg-muted/60 has-data-[state=checked]:border-primary"
+                  >
+                    <RadioGroupItem id={`lyrics-style-${option.id}`} value={option.id} className="mt-0.5" />
+                    <span>
+                      <span className="block font-medium">{option.label}</span>
+                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">{option.description}</span>
+                    </span>
+                  </Label>
+                ))}
+              </RadioGroup>
+            </fieldset>
+          </section>
+
+          <BackgroundFields
+            key={state.revision}
+            initialBackgroundMode={state.backgroundMode}
+            error={state.error}
           />
-          <p className="text-sm leading-6 text-white/55">
-            Optional, but recommended for more accurate lyric timing and better line grouping.
+        </CardContent>
+
+        <CardFooter className="flex-col items-stretch justify-between gap-4 border-t sm:flex-row sm:items-center">
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <LockKeyhole className="size-4" aria-hidden="true" />
+            Files stay on this machine.
           </p>
-        </div>
-
-        <div className="space-y-3">
-          <label className="block text-sm font-medium text-white/90">Lyrics style</label>
-          <div className="grid gap-3 md:grid-cols-3">
-            {LYRICS_STYLE_OPTIONS.map((option) => (
-              <label key={option.id} className="flex cursor-pointer flex-col gap-2 rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-white/78">
-                <input type="radio" name="lyricsStyle" value={option.id} defaultChecked={option.id === 'apple'} className="accent-white" />
-                <span className="font-medium text-white">{option.label}</span>
-                <span className="text-white/50">{option.description}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-6 rounded-[28px] border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
-        <div className="space-y-3">
-          <label className="block text-sm font-medium text-white/90">Background</label>
-          <div className="grid gap-3">
-            {BACKGROUND_OPTIONS.map((option) => (
-              <label key={option.id} className="flex cursor-pointer flex-col gap-2 rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-white/78">
-                <input
-                  type="radio"
-                  name="backgroundMode"
-                  value={option.id}
-                  defaultChecked={option.id === 'upload-image'}
-                  className="accent-white"
-                  onChange={() => setBackgroundMode(option.id)}
-                />
-                <span className="font-medium text-white">{option.label}</span>
-                <span className="text-white/50">{option.description}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <input type="hidden" name="animatedPreset" value={animatedPreset} />
-
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-white/90" htmlFor="backgroundFile">
-            Background image
-          </label>
-          <input
-            id="backgroundFile"
-            name="backgroundFile"
-            type="file"
-            accept="image/*"
-            disabled={backgroundMode !== 'upload-image'}
-            className="w-full rounded-2xl border border-dashed border-white/16 bg-black/20 px-4 py-3 text-sm text-white file:mr-4 file:rounded-full file:border-0 file:bg-white/92 file:px-4 file:py-2 file:text-sm file:font-medium file:text-black disabled:cursor-not-allowed disabled:opacity-50"
-          />
-          <p className="text-sm leading-6 text-white/55">
-            Required only if you choose your own still background image. Animated background modes ignore this file.
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm leading-6 text-white/60">
-          Preview export is always available first. Final export can be triggered directly, but the project page will still suggest creating a preview before you commit to the final render.
-        </div>
-
-        <SubmitButton />
-      </section>
+          <SubmitButton />
+        </CardFooter>
+      </Card>
     </form>
   );
 };

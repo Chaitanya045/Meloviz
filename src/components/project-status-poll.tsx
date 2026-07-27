@@ -16,20 +16,53 @@ export const ProjectStatusPoll = ({ projectId, shouldPoll }: ProjectStatusPollPr
       return;
     }
 
-    const interval = window.setInterval(async () => {
-      const response = await fetch(`/api/projects/${projectId}`, { cache: 'no-store' });
-      if (!response.ok) {
-        return;
-      }
+    const controller = new AbortController();
+    let timeout: number | null = null;
 
-      const project = await response.json();
-      const active = ['queued', 'running'].includes(project.jobs.preview.status) || ['queued', 'running'].includes(project.jobs.final.status);
-      if (!active) {
-        router.refresh();
-      }
-    }, 4000);
+    const poll = async () => {
+      try {
+        const response = await fetch(`/api/projects/${projectId}`, {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          timeout = window.setTimeout(poll, 4000);
+          return;
+        }
 
-    return () => window.clearInterval(interval);
+        const project: unknown = await response.json();
+        const jobs =
+          project && typeof project === 'object' && 'jobs' in project && project.jobs && typeof project.jobs === 'object'
+            ? project.jobs
+            : null;
+        const previewStatus =
+          jobs && 'preview' in jobs && jobs.preview && typeof jobs.preview === 'object' && 'status' in jobs.preview
+            ? jobs.preview.status
+            : null;
+        const finalStatus =
+          jobs && 'final' in jobs && jobs.final && typeof jobs.final === 'object' && 'status' in jobs.final ? jobs.final.status : null;
+        const active = previewStatus === 'queued' || previewStatus === 'running' || finalStatus === 'queued' || finalStatus === 'running';
+
+        if (active) {
+          timeout = window.setTimeout(poll, 4000);
+        } else {
+          router.refresh();
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          timeout = window.setTimeout(poll, 4000);
+        }
+      }
+    };
+
+    timeout = window.setTimeout(poll, 4000);
+
+    return () => {
+      controller.abort();
+      if (timeout !== null) {
+        window.clearTimeout(timeout);
+      }
+    };
   }, [projectId, router, shouldPoll]);
 
   return null;

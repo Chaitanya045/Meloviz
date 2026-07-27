@@ -35,14 +35,14 @@ export const uploadProjectAssets = async ({
   const audioFileName = sanitizeFileName(audioFile.name || 'audio.wav');
   const audioBuffer = await toBuffer(audioFile);
   await Promise.all([
-    writeBuffer(path.join(assetsDir, audioFileName), audioBuffer),
-    writeBuffer(path.join(publicAssetsDir, audioFileName), audioBuffer),
+    writeBuffer(path.join(/* turbopackIgnore: true */ assetsDir, audioFileName), audioBuffer),
+    writeBuffer(path.join(/* turbopackIgnore: true */ publicAssetsDir, audioFileName), audioBuffer),
   ]);
 
   let lyricsFileName: string | null = null;
   if (lyricsFile && lyricsFile.size > 0) {
     lyricsFileName = sanitizeFileName(lyricsFile.name || 'lyrics.txt');
-    await writeBuffer(path.join(assetsDir, lyricsFileName), await toBuffer(lyricsFile));
+    await writeBuffer(path.join(/* turbopackIgnore: true */ assetsDir, lyricsFileName), await toBuffer(lyricsFile));
   }
 
   let backgroundImageFileName: string | null = null;
@@ -50,8 +50,8 @@ export const uploadProjectAssets = async ({
     backgroundImageFileName = sanitizeFileName(backgroundFile.name || 'background.png');
     const backgroundBuffer = await toBuffer(backgroundFile);
     await Promise.all([
-      writeBuffer(path.join(assetsDir, backgroundImageFileName), backgroundBuffer),
-      writeBuffer(path.join(publicAssetsDir, backgroundImageFileName), backgroundBuffer),
+      writeBuffer(path.join(/* turbopackIgnore: true */ assetsDir, backgroundImageFileName), backgroundBuffer),
+      writeBuffer(path.join(/* turbopackIgnore: true */ publicAssetsDir, backgroundImageFileName), backgroundBuffer),
     ]);
   }
 
