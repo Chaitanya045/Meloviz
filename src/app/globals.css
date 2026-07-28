@@ -265,7 +265,130 @@
     animation: meter-sweep 1.15s var(--retro-ease) infinite alternate;
   }
 
+
 }
+.retro-radio-option {
+  box-shadow: 4px 4px 0 var(--retro-sepia);
+  transition:
+    transform var(--retro-fast) var(--retro-ease),
+    box-shadow var(--retro-fast) var(--retro-ease),
+    background-color var(--retro-fast) linear;
+}
+
+.retro-radio-option:hover {
+  box-shadow: 6px 6px 0 var(--retro-surface);
+  transform: translate(-1px, -1px);
+}
+
+.retro-radio-option:has(.retro-radio-control[data-state="checked"]) {
+  box-shadow: 5px 5px 0 var(--retro-orange);
+}
+
+.retro-radio-control {
+  box-shadow: 3px 3px 0 var(--retro-surface);
+  transition:
+    transform var(--retro-fast) var(--retro-snap),
+    box-shadow var(--retro-fast) var(--retro-ease),
+    background-color var(--retro-fast) linear;
+}
+
+.retro-radio-control[data-state="checked"] {
+  box-shadow: 1px 1px 0 var(--retro-surface);
+  transform: translate(2px, 2px);
+}
+
+.retro-radio-control:focus-visible {
+  outline: 3px solid var(--retro-mustard);
+  outline-offset: 3px;
+}
+
+.retro-radio-control [data-slot="radio-group-indicator"] span {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+  background: var(--retro-surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-enter {
+    animation: hero-enter var(--retro-slow) var(--retro-ease) both;
+  }
+
+  .hero-enter-title {
+    animation-delay: 60ms;
+  }
+
+  .hero-enter-copy {
+    animation-delay: 150ms;
+  }
+
+  .hero-enter-actions {
+    animation-delay: 240ms;
+  }
+
+  .hero-enter-meta {
+    animation-delay: 330ms;
+  }
+
+  .hero-enter-deck {
+    animation-name: hero-deck-enter;
+    animation-delay: 140ms;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal {
+      animation-name: scroll-reveal;
+      animation-duration: 1ms;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: view(block);
+      animation-range: entry 2% cover 28%;
+    }
+
+    .scroll-reveal-card {
+      animation-range: entry 5% cover 32%;
+    }
+  }
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-deck-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 20px, 0) rotate(2deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0);
+  }
+}
+
+@keyframes scroll-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 
 @keyframes vinyl-spin {
   to {

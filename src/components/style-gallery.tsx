@@ -68,7 +68,7 @@ export const StyleGallery = () => {
   return (
     <section id="styles" className="scroll-mt-20 overflow-hidden bg-surface py-20 text-newsprint">
       <div className="mx-auto max-w-[1200px] px-5 lg:px-8">
-        <div className="flex flex-col justify-between gap-7 sm:flex-row sm:items-end">
+        <div className="scroll-reveal flex flex-col justify-between gap-7 sm:flex-row sm:items-end">
           <div>
             <p className="retro-kicker text-mustard">Pick a transmission</p>
             <h2 className="mt-3 font-heading text-[clamp(2.75rem,6vw,4.75rem)] leading-none">Style on tap.</h2>
@@ -102,7 +102,7 @@ export const StyleGallery = () => {
 
       <div
         ref={trackRef}
-        className="preset-track mt-12 flex snap-x snap-mandatory gap-7 overflow-x-auto px-[max(1.25rem,calc((100vw-1200px)/2+2rem))] pt-2 pb-10"
+        className="scroll-reveal preset-track mt-12 flex snap-x snap-mandatory gap-7 overflow-x-auto px-[max(1.25rem,calc((100vw-1200px)/2+2rem))] pt-2 pb-10"
         aria-label="Lyric video style presets"
       >
         {presets.map((preset) => (

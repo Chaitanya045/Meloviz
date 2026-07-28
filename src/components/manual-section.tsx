@@ -53,7 +53,7 @@ export const ManualSection = () => {
   return (
     <section id="manual" className="scroll-mt-24 border-y-[3px] border-surface bg-groove-orange px-5 py-20 lg:px-8">
       <div className="mx-auto max-w-[1200px]">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="scroll-reveal mx-auto max-w-2xl text-center">
           <p className="retro-kicker">Three moves. One master.</p>
           <h2 className="mt-3 font-heading text-[clamp(2.75rem,6vw,4.75rem)] leading-none">The Manual.</h2>
           <p className="mx-auto mt-5 max-w-xl text-lg leading-7">No keyframes, timelines, or editing suites. The workflow feels more like pressing play.</p>
@@ -61,7 +61,7 @@ export const ManualSection = () => {
 
         <div className="mt-12 grid gap-8 md:grid-cols-3">
           {steps.map((step) => (
-            <Card key={step.number} className="group retro-panel retro-card-lift gap-0 bg-newsprint py-0 shadow-none">
+            <Card key={step.number} className="scroll-reveal scroll-reveal-card group retro-panel retro-card-lift gap-0 bg-newsprint py-0 shadow-none">
               <CardContent className="flex h-full flex-col p-6">
                 <span className="flex size-12 items-center justify-center rounded-full border-[3px] border-surface bg-secondary font-mono text-sm font-bold">
                   {step.number}

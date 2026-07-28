@@ -1,26 +1,19 @@
 import Link from 'next/link';
-import { ArrowDown, Sparkles } from 'lucide-react';
-
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 export const RetroHero = () => {
   return (
     <section className="retro-hero mx-auto grid min-h-[calc(100vh-5rem)] w-full max-w-[1200px] items-center gap-14 px-5 py-16 lg:grid-cols-[1.08fr_0.92fr] lg:px-8 lg:py-20">
-      <div className="relative z-10">
-        <Badge className="mb-6 border-[3px] border-surface bg-secondary px-3 py-2 font-mono text-xs font-bold tracking-[0.12em] text-secondary-foreground uppercase">
-          <Sparkles aria-hidden="true" />
-          Make the groove visible
-        </Badge>
+      <div className="hero-copy relative z-10">
 
-        <h1 className="max-w-3xl font-heading text-[clamp(3.75rem,7vw,6.5rem)] leading-[0.9] tracking-[-0.02em] text-balance">
+        <h1 className="hero-enter hero-enter-title max-w-3xl font-heading text-[clamp(3.75rem,7vw,6.5rem)] leading-[0.9] tracking-[-0.02em] text-balance">
           Sound to Sight. <span className="text-groove-orange">In a Groove.</span>
         </h1>
-        <p className="mt-7 max-w-xl text-lg leading-8 text-sepia sm:text-xl">
+        <p className="hero-enter hero-enter-copy mt-7 max-w-xl text-lg leading-8 text-sepia sm:text-xl">
           Drop your track. Get a hypnotic, vintage-styled lyric video out—without hiring an animator.
         </p>
 
-        <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+        <div className="hero-enter hero-enter-actions mt-9 flex flex-col gap-4 sm:flex-row">
           <Button
             asChild
             size="lg"
@@ -28,7 +21,6 @@ export const RetroHero = () => {
           >
             <Link href="#upload">
               Make magic
-              <ArrowDown data-icon="inline-end" aria-hidden="true" />
             </Link>
           </Button>
           <Button
@@ -41,14 +33,14 @@ export const RetroHero = () => {
           </Button>
         </div>
 
-        <div className="mt-10 flex flex-wrap gap-x-7 gap-y-2 text-sepia">
+        <div className="hero-enter hero-enter-meta mt-10 flex flex-wrap gap-x-7 gap-y-2 text-sepia">
           <span className="retro-kicker">Local-first</span>
           <span className="retro-kicker">1080p master</span>
           <span className="retro-kicker">No animation skills</span>
         </div>
       </div>
 
-      <div className="relative mx-auto w-full max-w-[500px]" aria-hidden="true">
+      <div className="hero-enter hero-enter-deck relative mx-auto w-full max-w-[500px]" aria-hidden="true">
         <div className="retro-panel rotate-[1.5deg] bg-secondary p-5 sm:p-8">
           <div className="relative aspect-square rounded-xl border-[3px] border-surface bg-paper p-[8%] shadow-[inset_0_0_0_3px_var(--retro-sepia)]">
             <div className="vinyl-record relative aspect-square w-full rounded-full border-[3px] border-surface shadow-[6px_7px_0_rgb(43_38_38_/_28%)]">

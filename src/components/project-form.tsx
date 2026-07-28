@@ -140,9 +140,9 @@ const BackgroundFields = ({ initialBackgroundMode }: { initialBackgroundMode: Ba
           <Label
             key={option.id}
             htmlFor={`background-${option.id}`}
-            className="flex min-h-20 cursor-pointer items-start gap-3 rounded-xl border-[3px] border-surface bg-paper p-4 text-surface transition-colors hover:bg-secondary has-data-[state=checked]:bg-secondary"
+            className="retro-radio-option flex min-h-20 cursor-pointer items-start gap-4 rounded-xl border-[3px] border-surface bg-paper p-4 text-surface hover:bg-secondary has-data-[state=checked]:bg-secondary"
           >
-            <RadioGroupItem id={`background-${option.id}`} value={option.id} className="mt-0.5 border-2 border-surface" />
+            <RadioGroupItem id={`background-${option.id}`} value={option.id} className="retro-radio-control mt-0.5 size-7 rounded-md border-[3px] border-surface bg-newsprint text-surface data-[state=checked]:bg-mustard data-[state=checked]:text-surface" />
             <span>
               <span className="block font-extrabold">{option.label}</span>
               <span className="mt-1 block text-xs leading-5 text-sepia">{option.description}</span>
@@ -236,9 +236,9 @@ export const ProjectForm = () => {
                     <Label
                       key={option.id}
                       htmlFor={`lyrics-style-${option.id}`}
-                      className="flex min-h-32 cursor-pointer flex-col gap-3 rounded-xl border-[3px] border-surface bg-paper p-4 text-surface transition-colors hover:bg-secondary has-data-[state=checked]:bg-secondary"
+                      className="retro-radio-option flex min-h-32 cursor-pointer flex-col gap-4 rounded-xl border-[3px] border-surface bg-paper p-4 text-surface hover:bg-secondary has-data-[state=checked]:bg-secondary"
                     >
-                      <RadioGroupItem id={`lyrics-style-${option.id}`} value={option.id} className="border-2 border-surface" />
+                      <RadioGroupItem id={`lyrics-style-${option.id}`} value={option.id} className="retro-radio-control size-7 rounded-md border-[3px] border-surface bg-newsprint text-surface data-[state=checked]:bg-mustard data-[state=checked]:text-surface" />
                       <span>
                         <span className="block font-extrabold">{option.label}</span>
                         <span className="mt-1 block text-[11px] leading-4 text-sepia">{option.description}</span>

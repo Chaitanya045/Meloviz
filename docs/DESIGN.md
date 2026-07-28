@@ -22,7 +22,7 @@
 
 ### Motion decision
 
-CSS transitions and keyframes are the chosen interaction layer.
+CSS transitions, keyframes, and progressive CSS view timelines are the chosen interaction layer.
 
 | Option considered | Decision |
 |---|---|
@@ -32,6 +32,8 @@ CSS transitions and keyframes are the chosen interaction layer.
 | Tailwind plus authored CSS | Selected. It keeps motion compositor-friendly, makes reduced-motion behavior explicit, and uses the existing stack. |
 
 Ambient loops are avoided. The vinyl runs only while the primary CTA is hovered or focused. Tape reels run only while a form submission is pending. Preset motion runs only on hover or focus-within.
+
+The hero uses one short, staged entrance on navigation: headline, copy, actions, metadata, then the record deck. Below the fold, section content fades and rises over the first portion of its view timeline. Scroll reveals are progressive enhancement behind `@supports (animation-timeline: view())`; unsupported browsers render every section statically, with no hidden content or JavaScript scroll listener.
 
 ## Color tokens
 
@@ -97,6 +99,8 @@ Use transform and opacity for repeated movement. Border-color and background-col
 
 | Surface | Interaction |
 |---|---|
+| Hero entrance | One `600ms` staged rise using opacity and translate; no scale or ambient loop |
+| Section reveal | Opacity and `32px` translate tied to `view(block)` from entry through early cover |
 | Primary CTA | Lifts `2px`; hard shadow expands; vinyl begins rotating |
 | Button press | Depresses toward its shadow |
 | Vinyl | Linear rotation while CTA is hovered/focused |
@@ -171,7 +175,7 @@ The project route uses the same palette and physical vocabulary:
 - Visible focus treatment never depends on animation.
 - File dropping supplements rather than replaces the file input.
 - Status and error messages use text and ARIA semantics.
-- Under `prefers-reduced-motion: reduce`, disable smooth scrolling, vinyl/reel/scan-line animations, marching borders, and lift transitions. Static state changes remain visible.
+- Under `prefers-reduced-motion: reduce`, disable entrance and scroll-reveal motion, smooth scrolling, vinyl/reel/scan-line animations, marching borders, and lift transitions. Static state changes and all content remain visible.
 - Decorative SVG/CSS illustrations are hidden from assistive technology.
 
 ## Responsive contract

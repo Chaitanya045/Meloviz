@@ -25,20 +25,22 @@ export default async function Home() {
 
         <section id="upload" className="scroll-mt-20 px-5 py-24 lg:px-8">
           <div className="mx-auto max-w-[1200px]">
-            <div className="mx-auto mb-12 max-w-3xl text-center">
+            <div className="scroll-reveal mx-auto mb-12 max-w-3xl text-center">
               <p className="retro-kicker text-groove-orange">The upload portal</p>
               <h2 className="mt-3 font-heading text-[clamp(3rem,6vw,5rem)] leading-[0.95]">Feed the machine.</h2>
               <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-sepia">
                 Drop in a track, tune the output, and send it to the local rendering deck.
               </p>
             </div>
-            <ProjectForm />
+            <div className="scroll-reveal">
+              <ProjectForm />
+            </div>
           </div>
         </section>
 
         <section className="border-t-[3px] border-surface bg-mustard px-5 py-20 lg:px-8" aria-labelledby="archive-heading">
           <div className="mx-auto max-w-[1200px]">
-            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div className="scroll-reveal flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div>
                 <p className="retro-kicker">Saved locally</p>
                 <h2 id="archive-heading" className="mt-3 font-heading text-[clamp(2.75rem,6vw,4.5rem)] leading-none">
@@ -52,7 +54,7 @@ export default async function Home() {
             </div>
 
             {projects.length === 0 ? (
-              <Card className="retro-panel mt-10 gap-0 bg-newsprint py-0 shadow-none">
+              <Card className="scroll-reveal retro-panel mt-10 gap-0 bg-newsprint py-0 shadow-none">
                 <CardContent className="flex min-h-72 flex-col items-center justify-center px-6 text-center">
                   <span className="flex size-16 items-center justify-center rounded-xl border-[3px] border-surface bg-groove-orange shadow-[5px_5px_0_var(--retro-surface)]">
                     <FolderOpen className="size-7" aria-hidden="true" />
@@ -62,7 +64,7 @@ export default async function Home() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="mt-10 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+              <div className="scroll-reveal mt-10 grid gap-7 md:grid-cols-2 xl:grid-cols-3">
                 {projects.map((project, index) => (
                   <Link
                     key={project.id}
