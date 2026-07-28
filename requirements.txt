@@ -1,0 +1,3 @@
+# Keep Whisper on a tested release. PyTorch is resolved from the CPU wheel index
+# by scripts/setup-python.sh to avoid pulling the CUDA runtime on local machines.
+openai-whisper==20250625

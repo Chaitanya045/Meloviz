@@ -8,8 +8,6 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
 
-import whisper
-
 
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 NORMALIZE_TABLE = str.maketrans(
@@ -89,6 +87,8 @@ def make_initial_prompt(lines: list[dict]) -> str:
 
 
 def transcribe_audio(audio_path: Path, lines: list[dict]) -> dict:
+    import whisper
+
     model_name = "small.en"
     model = whisper.load_model(model_name)
 

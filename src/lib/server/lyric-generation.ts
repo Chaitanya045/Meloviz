@@ -6,6 +6,7 @@ import type { LyricData, ProjectRecord } from '../types';
 import { DEFAULT_FPS } from '../constants';
 import { getAssetPath, getDataDir, getDataPath, setProjectLyricData, updateProject } from './projects';
 import { ensureDir, readJson } from './fs';
+import { resolvePythonExecutable } from './runtime';
 
 const execFile = promisify(execFileCallback);
 
@@ -43,7 +44,8 @@ export const generateLyricsForProject = async (project: ProjectRecord) => {
     args.push('--lyrics', lyricsPath);
   }
 
-  await execFile('python3', args, {
+  const python = await resolvePythonExecutable();
+  await execFile(python, args, {
     cwd: process.cwd(),
     maxBuffer: 1024 * 1024 * 32,
   });
