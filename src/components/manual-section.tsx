@@ -51,7 +51,7 @@ const steps = [
 
 export const ManualSection = () => {
   return (
-    <section id="manual" className="scroll-mt-24 border-y-[3px] border-surface bg-groove-orange px-5 py-20 lg:px-8">
+    <section id="manual" className="scroll-mt-20 border-y-[3px] border-surface bg-groove-orange px-5 py-20 lg:px-8">
       <div className="mx-auto max-w-[1200px]">
         <div className="scroll-reveal mx-auto max-w-2xl text-center">
           <p className="retro-kicker">Three moves. One master.</p>
