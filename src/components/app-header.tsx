@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Disc3 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { SectionLink } from '@/components/section-link';
 
 export const AppHeader = () => {
   return (
@@ -18,19 +19,19 @@ export const AppHeader = () => {
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Landing page">
-          <Link className="retro-focus retro-kicker rounded-sm hover:text-groove-orange" href="/#manual">
+          <SectionLink className="retro-focus retro-kicker rounded-sm hover:text-groove-orange" targetId="manual">
             The manual
-          </Link>
-          <Link className="retro-focus retro-kicker rounded-sm hover:text-groove-orange" href="/#styles">
+          </SectionLink>
+          <SectionLink className="retro-focus retro-kicker rounded-sm hover:text-groove-orange" targetId="styles">
             Styles
-          </Link>
-          <Link className="retro-focus retro-kicker rounded-sm hover:text-groove-orange" href="/#upload">
+          </SectionLink>
+          <SectionLink className="retro-focus retro-kicker rounded-sm hover:text-groove-orange" targetId="upload">
             Upload
-          </Link>
+          </SectionLink>
         </nav>
 
         <Button asChild className="retro-button h-12 bg-primary px-5 text-primary-foreground hover:bg-secondary hover:text-secondary-foreground">
-          <Link href="/#upload">Spin it</Link>
+          <SectionLink targetId="upload">Spin it</SectionLink>
         </Button>
       </div>
     </header>

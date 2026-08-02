@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { SectionLink } from '@/components/section-link';
 import { Button } from '@/components/ui/button';
 
 export const RetroHero = () => {
@@ -19,9 +19,9 @@ export const RetroHero = () => {
             size="lg"
             className="spin-trigger retro-button h-16 bg-primary px-8 text-lg text-primary-foreground hover:bg-primary hover:text-primary-foreground"
           >
-            <Link href="#upload">
+            <SectionLink targetId="upload">
               Make magic
-            </Link>
+            </SectionLink>
           </Button>
           <Button
             asChild
@@ -29,7 +29,7 @@ export const RetroHero = () => {
             variant="outline"
             className="retro-button h-16 bg-paper px-8 text-lg hover:bg-secondary"
           >
-            <Link href="#styles">Watch the styles</Link>
+            <SectionLink targetId="styles">Watch the styles</SectionLink>
           </Button>
         </div>
 
