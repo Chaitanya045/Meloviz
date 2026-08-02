@@ -25,16 +25,16 @@ export default async function Home() {
 
         <section id="upload" className="scroll-mt-20 px-5 py-24 lg:px-8">
           <div className="mx-auto max-w-[1200px]">
-            <div className="scroll-reveal mx-auto mb-12 max-w-3xl text-center">
-              <p className="retro-kicker text-groove-orange">The upload portal</p>
-              <h2 className="mt-3 font-heading text-[clamp(3rem,6vw,5rem)] leading-[0.95]">Feed the machine.</h2>
-              <p className="mx-auto mt-5 max-w-xl text-lg leading-8 text-sepia">
-                Drop in a track, tune the output, and send it to the local rendering deck.
+            <div className="scroll-reveal mb-10 grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
+              <div>
+                <p className="retro-kicker text-groove-orange">The upload portal</p>
+                <h2 className="mt-3 max-w-3xl font-heading text-[clamp(3rem,6vw,4.75rem)] leading-[0.95]">Feed the machine.</h2>
+              </div>
+              <p className="max-w-md text-lg leading-8 text-sepia lg:text-right">
+                One track in. Tune the lyrics and signal, then render locally.
               </p>
             </div>
-            <div className="scroll-reveal">
-              <ProjectForm />
-            </div>
+            <ProjectForm />
           </div>
         </section>
 

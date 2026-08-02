@@ -281,7 +281,8 @@
 }
 
 .retro-radio-option:has(.retro-radio-control[data-state="checked"]) {
-  box-shadow: 5px 5px 0 var(--retro-orange);
+  box-shadow: 2px 2px 0 var(--retro-orange);
+  transform: translate(2px, 2px);
 }
 
 .retro-radio-control {
@@ -334,6 +335,12 @@
     animation-name: hero-deck-enter;
     animation-delay: 140ms;
   }
+
+  .file-ready,
+  .conditional-field,
+  .action-dock {
+    animation: workbench-enter var(--retro-base) var(--retro-ease) both;
+  }
 }
 
 @supports (animation-timeline: view()) {
@@ -374,6 +381,18 @@
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0) rotate(0);
+  }
+}
+
+@keyframes workbench-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
