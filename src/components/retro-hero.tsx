@@ -44,11 +44,9 @@ export const RetroHero = () => {
         <div className="retro-panel rotate-[1.5deg] bg-secondary p-5 sm:p-8">
           <div className="relative aspect-square rounded-xl border-[3px] border-surface bg-paper p-[8%] shadow-[inset_0_0_0_3px_var(--retro-sepia)]">
             <div className="vinyl-record relative aspect-square w-full rounded-full border-[3px] border-surface shadow-[6px_7px_0_rgb(43_38_38_/_28%)]">
-              <div className="absolute inset-[35%] flex items-center justify-center rounded-full border-[3px] border-surface bg-mustard text-center">
-                <div>
-                  <span className="block font-heading text-[clamp(1rem,3vw,1.55rem)] leading-none">Meloviz</span>
-                  <span className="mt-1 block font-mono text-[8px] font-bold tracking-wider uppercase">Side A</span>
-                </div>
+              <div className="absolute inset-[35%] overflow-hidden rounded-full border-[3px] border-surface bg-mustard">
+                <span className="absolute -top-[18%] -right-[18%] size-[72%] rounded-full bg-groove-orange" />
+                <span className="absolute bottom-[17%] left-[18%] size-[18%] rounded-full border-2 border-surface bg-paper" />
               </div>
               <span className="absolute inset-[48%] rounded-full border-2 border-surface bg-newsprint" />
             </div>
@@ -62,9 +60,6 @@ export const RetroHero = () => {
               <span className="font-mono text-[9px] font-bold tracking-widest">33⅓ RPM</span>
             </div>
           </div>
-        </div>
-        <div className="retro-kicker absolute -bottom-5 left-1/2 -translate-x-1/2 -rotate-2 whitespace-nowrap border-[3px] border-surface bg-newsprint px-4 py-2 shadow-[4px_4px_0_var(--retro-surface)]">
-          Hover the button to spin
         </div>
       </div>
     </section>
